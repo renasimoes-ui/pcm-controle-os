@@ -3656,6 +3656,56 @@ button{transition:filter .16s ease,transform .16s ease}button:not(:disabled):hov
                 </div>
             </div>
 
+            <!-- Painéis operacionais necessários para a renderização do dashboard -->
+            <div class="panel">
+                <div class="dashboard-section-head">
+                    <div class="panel-title">Produção ativa</div>
+                    <div class="dashboard-live"><i></i> Acompanhamento</div>
+                </div>
+                <div id="activeJobsContainer" class="pcm-empty">
+                    Nenhuma O.S. em produção.
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="dashboard-section-head">
+                    <div class="panel-title">Quadro de ordens de serviço</div>
+                    <div class="dashboard-kpis-note">Situação atual das O.S.</div>
+                </div>
+                <div class="kanban">
+                    <div class="kanban-column">
+                        <div class="kanban-header">O.S. ABERTAS</div>
+                        <div id="kanbanAberta"></div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="kanban-header">EM PRODUÇÃO</div>
+                        <div id="kanbanProducao"></div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="kanban-header">PAUSADAS</div>
+                        <div id="kanbanPausada"></div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="kanban-header">AGUARDANDO MATERIAL</div>
+                        <div id="kanbanMaterial"></div>
+                    </div>
+                    <div class="kanban-column">
+                        <div class="kanban-header">FINALIZADAS</div>
+                        <div id="kanbanFinalizada"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="dashboard-section-head">
+                    <div class="panel-title">Solicitações de material</div>
+                    <div class="dashboard-kpis-note">Pendências aguardando liberação</div>
+                </div>
+                <div id="materialRequestsContainer" class="pcm-empty">
+                    Nenhuma solicitação pendente.
+                </div>
+            </div>
+
         </section>
 
 
@@ -5157,23 +5207,23 @@ async function loadDashboardData(){
         ).size;
 
 
-    document.getElementById("statAbertas")
-        .textContent = abertas;
+    const statAbertasEl = document.getElementById("statAbertas");
+    if(statAbertasEl) statAbertasEl.textContent = abertas;
 
-    document.getElementById("statProducao")
-        .textContent = producao;
+    const statProducaoEl = document.getElementById("statProducao");
+    if(statProducaoEl) statProducaoEl.textContent = producao;
 
-    document.getElementById("statMaterial")
-        .textContent = material;
+    const statMaterialEl = document.getElementById("statMaterial");
+    if(statMaterialEl) statMaterialEl.textContent = material;
 
-    document.getElementById("statFinalizadas")
-        .textContent = finalizadas;
+    const statFinalizadasEl = document.getElementById("statFinalizadas");
+    if(statFinalizadasEl) statFinalizadasEl.textContent = finalizadas;
 
-    document.getElementById("statUrgentes")
-        .textContent = urgentes;
+    const statUrgentesEl = document.getElementById("statUrgentes");
+    if(statUrgentesEl) statUrgentesEl.textContent = urgentes;
 
-    document.getElementById("statAtivos")
-        .textContent = ativos;
+    const statAtivosEl = document.getElementById("statAtivos");
+    if(statAtivosEl) statAtivosEl.textContent = ativos;
 
 
     renderKanban();
@@ -6430,11 +6480,13 @@ async function loadMaterialRequests(){
     }
 
 
-    const container =
-        document.getElementById(
-            "materialRequestsContainer"
-        );
+    const container = document.getElementById("materialRequestsContainer");
 
+    // Evita TypeError caso o painel ainda não esteja disponível.
+    if(!container) {
+        console.warn("PCM: #materialRequestsContainer não encontrado; renderização ignorada.");
+        return;
+    }
 
     if(!data || !data.length){
 
@@ -6741,17 +6793,19 @@ async function releaseMaterialRequest(){
 
 function renderActiveJobs(){
 
-    const container =
-        document.getElementById(
-            "activeJobsContainer"
-        );
+    const container = document.getElementById("activeJobsContainer");
 
+    // O painel pode não estar montado durante a troca de telas.
+    // Não interrompe o carregamento do restante do dashboard.
+    if(!container) {
+        console.warn("PCM: #activeJobsContainer não encontrado; renderização ignorada.");
+        return;
+    }
 
-    const active =
-        dashboardOrders.filter(
-            order =>
-                order.status === "EM PRODUÇÃO"
-        );
+    const orders = Array.isArray(dashboardOrders) ? dashboardOrders : [];
+    const active = orders.filter(order =>
+        String(order?.status || "").trim().toUpperCase() === "EM PRODUÇÃO"
+    );
 
 
     if(!active.length){
