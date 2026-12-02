@@ -3453,6 +3453,30 @@ button{transition:filter .16s ease,transform .16s ease}button:not(:disabled):hov
 }
 </style>
 
+
+<style id="pcm-assistant-ai-style">
+.pcm-ai-layout{width:min(1050px,100%);margin:0 auto 28px;background:linear-gradient(160deg,rgba(15,23,42,.96),rgba(7,13,25,.96));border:1px solid #26364b;border-radius:18px;padding:18px;box-shadow:0 18px 45px rgba(0,0,0,.2)}
+.pcm-ai-intro{display:flex;align-items:center;gap:13px;padding:5px 3px 16px}
+.pcm-ai-mark{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0e7490,#1e40af);font-weight:950;letter-spacing:-1px;color:#e0f2fe}
+.pcm-ai-intro strong{font-size:15px;color:#f8fafc}.pcm-ai-intro p{margin:5px 0 0;color:#94a3b8;font-size:12px;line-height:1.5}
+.pcm-ai-notice{padding:11px 13px;border:1px solid rgba(245,158,11,.25);border-radius:11px;background:rgba(120,53,15,.13);color:#cbd5e1;font-size:11px;line-height:1.55;margin-bottom:14px}
+.pcm-ai-notice strong{color:#fcd34d}
+.pcm-ai-chat{height:min(54vh,560px);min-height:300px;overflow-y:auto;padding:14px;border:1px solid #223149;border-radius:13px;background:rgba(2,6,23,.55);display:flex;flex-direction:column;gap:13px}
+.pcm-ai-message{display:flex;align-items:flex-start;gap:9px;max-width:92%}.pcm-ai-message.user{align-self:flex-end;flex-direction:row-reverse}
+.pcm-ai-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:9px;display:grid;place-items:center;background:#12304a;color:#bae6fd;font-size:9px;font-weight:900}
+.pcm-ai-message.user .pcm-ai-avatar{background:#334155;color:#f8fafc}
+.pcm-ai-bubble{padding:11px 13px;border:1px solid #26364b;border-radius:4px 13px 13px 13px;background:#101c2e;color:#e2e8f0;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.pcm-ai-message.user .pcm-ai-bubble{border-radius:13px 4px 13px 13px;background:#172b43}
+.pcm-ai-compose{display:flex;gap:9px;margin-top:12px;align-items:stretch}
+.pcm-ai-compose textarea{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:160px;padding:12px;border:1px solid #334155;border-radius:11px;background:#050d1b;color:#f8fafc;font:inherit;font-size:13px;outline:none}
+.pcm-ai-compose textarea:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.1)}
+.pcm-ai-compose button{min-width:135px;padding:10px 16px;border:0;border-radius:11px;background:#0e7490;color:#ecfeff;font-size:11px;font-weight:900;cursor:pointer}
+.pcm-ai-compose button:disabled{opacity:.55;cursor:wait}
+.pcm-ai-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:9px;color:#64748b;font-size:10px}
+.pcm-ai-foot button{border:0;background:transparent;color:#7dd3fc;font-size:10px;cursor:pointer}
+@media(max-width:650px){.pcm-ai-layout{padding:12px;border-radius:14px}.pcm-ai-chat{height:52vh;min-height:260px;padding:10px}.pcm-ai-message{max-width:100%}.pcm-ai-compose{flex-direction:column}.pcm-ai-compose button{min-height:44px}.pcm-ai-foot{align-items:flex-start}}
+</style>
+
 </head>
 
 <body>
@@ -3558,6 +3582,11 @@ button{transition:filter .16s ease,transform .16s ease}button:not(:disabled):hov
                 <span>Relatórios</span>
             </button>
 
+            <button class="nav-btn" onclick="navigateTo('view-assistant',this)">
+                <span>🤖</span>
+                <span>Assistente Técnico</span>
+            </button>
+
         </div>
 
         <div id="employeeMenu" class="hidden">
@@ -3570,6 +3599,11 @@ button{transition:filter .16s ease,transform .16s ease}button:not(:disabled):hov
             <button class="nav-btn" onclick="navigateTo('view-purchases',this)">
                 <span>🛒</span>
                 <span>Solicitar Compra</span>
+            </button>
+
+            <button class="nav-btn" onclick="navigateTo('view-assistant',this)">
+                <span>🤖</span>
+                <span>Assistente Técnico</span>
             </button>
 
         </div>
@@ -4178,6 +4212,43 @@ button{transition:filter .16s ease,transform .16s ease}button:not(:disabled):hov
 
             </div>
 
+        </section>
+
+
+        <!-- ASSISTENTE TÉCNICO AB -->
+        <section id="view-assistant" class="app-view hidden">
+            <div class="topbar">
+                <div>
+                    <div class="page-title">🤖 Assistente Técnico AB</div>
+                    <div class="page-subtitle">Apoio técnico para manutenção industrial</div>
+                </div>
+            </div>
+            <div class="pcm-ai-layout">
+                <div class="pcm-ai-intro">
+                    <div class="pcm-ai-mark">AB</div>
+                    <div>
+                        <strong>Assistente Técnico de Manutenção</strong>
+                        <p>Descreva o problema, equipamento ou serviço. A IA pode ajudar com hipóteses, verificações e planejamento.</p>
+                    </div>
+                </div>
+                <div class="pcm-ai-notice">
+                    <strong>Importante:</strong> nesta primeira integração, o chat já se conecta à IA. A biblioteca de manuais internos e a pesquisa automática na internet serão etapas seguintes. Não considere uma hipótese como diagnóstico confirmado e siga sempre os procedimentos de segurança e bloqueio de energias.
+                </div>
+                <div id="pcmAiChat" class="pcm-ai-chat" aria-live="polite">
+                    <div class="pcm-ai-message assistant">
+                        <div class="pcm-ai-avatar">IA</div>
+                        <div class="pcm-ai-bubble">Olá! Sou o Assistente Técnico AB. Posso ajudar a organizar um diagnóstico, sugerir verificações iniciais e montar checklists de manutenção. Qual equipamento ou problema vamos analisar?</div>
+                    </div>
+                </div>
+                <form id="pcmAiForm" class="pcm-ai-compose">
+                    <textarea id="pcmAiInput" rows="2" maxlength="4000" placeholder="Ex.: A esteira da prensa está rasgando. Quais verificações devo fazer?" aria-label="Digite sua pergunta para o Assistente Técnico"></textarea>
+                    <button id="pcmAiSend" type="submit">Enviar pergunta</button>
+                </form>
+                <div class="pcm-ai-foot">
+                    <span id="pcmAiStatus">Conexão pronta para teste</span>
+                    <button type="button" id="pcmAiClear">Limpar conversa</button>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -11896,6 +11967,72 @@ if(typeof pcmOriginalRenderActiveJobs==='function'&&!pcmOriginalRenderActiveJobs
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
   const observer=new MutationObserver(bind);observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<script id="pcm-assistant-ai-script">
+(function(){
+  const history = [];
+  let sending = false;
+  function byId(id){ return document.getElementById(id); }
+  function addMessage(role, content){
+    const host=byId('pcmAiChat'); if(!host)return;
+    const row=document.createElement('div');
+    row.className='pcm-ai-message '+(role==='user'?'user':'assistant');
+    const avatar=document.createElement('div'); avatar.className='pcm-ai-avatar'; avatar.textContent=role==='user'?'VOCÊ':'IA';
+    const bubble=document.createElement('div'); bubble.className='pcm-ai-bubble'; bubble.textContent=content;
+    row.append(avatar,bubble); host.appendChild(row); host.scrollTop=host.scrollHeight;
+  }
+  function setStatus(text){const el=byId('pcmAiStatus');if(el)el.textContent=text;}
+  async function sendMessage(message){
+    if(sending)return;
+    sending=true;
+    const send=byId('pcmAiSend'), input=byId('pcmAiInput');
+    if(send){send.disabled=true;send.textContent='Consultando...';}
+    if(input)input.disabled=true;
+    setStatus('Consultando a IA...');
+    try{
+      const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(-8)})});
+      let payload={}; try{payload=await response.json();}catch(_){}
+      if(!response.ok)throw new Error(payload.error||('Erro HTTP '+response.status));
+      const answer=String(payload.answer||'').trim();
+      if(!answer)throw new Error('A IA não retornou uma resposta.');
+      history.push({role:'user',content:message},{role:'assistant',content:answer});
+      addMessage('assistant',answer); setStatus('Resposta recebida.');
+    }catch(error){
+      console.error('[PCM Assistente IA]',error);
+      addMessage('assistant','Não consegui consultar a IA: '+(error.message||'falha de conexão')+'. Confira se a pasta /api com chat.js foi publicada e se a variável AI_GATEWAY_API_KEY está configurada na Vercel.');
+      setStatus('Falha na conexão.');
+    }finally{
+      sending=false;
+      if(send){send.disabled=false;send.textContent='Enviar pergunta';}
+      if(input){input.disabled=false;input.focus();}
+    }
+  }
+  function init(){
+    const form=byId('pcmAiForm'), input=byId('pcmAiInput'), clear=byId('pcmAiClear');
+    if(!form||form.dataset.bound)return;
+    form.dataset.bound='1';
+    form.addEventListener('submit',function(event){
+      event.preventDefault(); const message=(input.value||'').trim();
+      if(!message||sending)return; addMessage('user',message); input.value=''; sendMessage(message);
+    });
+    input.addEventListener('keydown',function(event){if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
+    clear.addEventListener('click',function(){history.length=0;byId('pcmAiChat').innerHTML='';addMessage('assistant','Conversa limpa. Como posso ajudar na manutenção?');setStatus('Conversa reiniciada.');});
+  }
+  function ensureMobileAssistantButton(){
+    const nav=byId('pcmMobileNav'); if(!nav||nav.querySelector('[data-view="view-assistant"]'))return;
+    const b=document.createElement('button'); b.type='button'; b.dataset.view='view-assistant';
+    b.innerHTML='<span class="mi">🤖</span>ASSISTENTE';
+    b.addEventListener('click',function(){if(typeof window.navigateTo==='function')window.navigateTo('view-assistant',b);});
+    nav.appendChild(b);
+  }
+  const oldRefresh=window.refreshFactoryNavigation;
+  window.refreshFactoryNavigation=function(){if(typeof oldRefresh==='function')oldRefresh.apply(this,arguments);ensureMobileAssistantButton();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  document.addEventListener('DOMContentLoaded',ensureMobileAssistantButton);
+  window.addEventListener('load',ensureMobileAssistantButton);
 })();
 </script>
 
