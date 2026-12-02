@@ -1,12 +1,5 @@
-
 {
-  "version": 2,
   "cleanUrls": false,
-  "functions": {
-    "api/chat.js": {
-      "runtime": "@vercel/node"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
