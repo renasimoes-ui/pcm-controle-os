@@ -115,7 +115,13 @@ export default async function handler(req, res) {
     } catch {
         return res.status(400).json({ error: 'Filtros inválidos. Confira as datas e o tipo de análise.' });
     }
-    const url = process.env.AXION_SUPABASE_URL?.trim().replace(/\/$/, '');
+    // Aceita o nome recomendado e o nome cadastrado anteriormente.
+    const urlPrincipal = process.env.AXION_SUPABASE_URL?.trim().replace(/\/$/, '');
+    const urlAlternativa = process.env.URL_AXION_SUPABASE?.trim().replace(/\/$/, '');
+    if (urlPrincipal && urlAlternativa && urlPrincipal !== urlAlternativa) {
+        return res.status(503).json({ error: 'As duas variáveis de URL do Supabase apontam para projetos diferentes. Confira a configuração na Vercel.' });
+    }
+    const url = urlPrincipal || urlAlternativa;
     const key = process.env.AXION_SUPABASE_PUBLISHABLE_KEY?.trim();
     if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !key) {
         return res.status(503).json({ error: 'Configure o Supabase pessoal da Axion na Vercel.' });
