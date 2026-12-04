@@ -100,10 +100,45 @@ async function analyze(report, mode) {
     }
 }
 
+// Diagnóstico: não retorna valores de URL, chaves, tokens ou dados do banco.
+function getConfig() {
+    const primary = process.env.AXION_SUPABASE_URL?.trim().replace(/\/+$/, '');
+    const alternate = process.env.URL_AXION_SUPABASE?.trim().replace(/\/+$/, '');
+    const url = primary || alternate;
+    const key = process.env.AXION_SUPABASE_PUBLISHABLE_KEY?.trim();
+    const conflict = Boolean(primary && alternate && primary !== alternate);
+    const valid = Boolean(url && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url));
+    let publicKey = Boolean(key && key.startsWith('sb_publishable_'));
+    if (key && key.startsWith('eyJ')) {
+        try { publicKey = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8')).role === 'anon'; } catch { publicKey = false; }
+    }
+    let error = null;
+    if (conflict) error = 'As duas variáveis de URL do Supabase são diferentes.';
+    else if (!url) error = 'URL do Supabase ausente na implantação. Confira AXION_SUPABASE_URL ou URL_AXION_SUPABASE.';
+    else if (!valid) error = 'URL do Supabase inválida. Use https://ID-DO-PROJETO.supabase.co, sem caminhos adicionais.';
+    else if (!key) error = 'AXION_SUPABASE_PUBLISHABLE_KEY ausente na implantação.';
+    else if (!publicKey) error = 'Use a chave publicável do Supabase, não uma chave secreta.';
+    return {url, key, error, diagnostic: {
+        versao: '2.1-diagnostico',
+        ambiente: process.env.VERCEL_ENV || 'desconhecido',
+        AXION_SUPABASE_URL: Boolean(primary),
+        URL_AXION_SUPABASE: Boolean(alternate),
+        urls_conflitantes: conflict,
+        formato_url_correto: valid,
+        AXION_SUPABASE_PUBLISHABLE_KEY: Boolean(key),
+        formato_chave_publicavel: publicKey,
+        GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY?.trim()),
+        configuracao_ok: !error,
+        aviso: error
+    }};
+}
+
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
+    const config = getConfig();
+    if (req.method === 'GET') return res.status(200).json(config.diagnostic);
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST');
+        res.setHeader('Allow', 'GET, POST');
         return res.status(405).json({ error: 'Método não permitido.' });
     }
     const match = /^Bearer ([A-Za-z0-9_.-]{1,4096})$/i.exec(req.headers.authorization || '');
@@ -115,17 +150,8 @@ export default async function handler(req, res) {
     } catch {
         return res.status(400).json({ error: 'Filtros inválidos. Confira as datas e o tipo de análise.' });
     }
-    // Aceita o nome recomendado e o nome cadastrado anteriormente.
-    const urlPrincipal = process.env.AXION_SUPABASE_URL?.trim().replace(/\/$/, '');
-    const urlAlternativa = process.env.URL_AXION_SUPABASE?.trim().replace(/\/$/, '');
-    if (urlPrincipal && urlAlternativa && urlPrincipal !== urlAlternativa) {
-        return res.status(503).json({ error: 'As duas variáveis de URL do Supabase apontam para projetos diferentes. Confira a configuração na Vercel.' });
-    }
-    const url = urlPrincipal || urlAlternativa;
-    const key = process.env.AXION_SUPABASE_PUBLISHABLE_KEY?.trim();
-    if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !key) {
-        return res.status(503).json({ error: 'Configure o Supabase pessoal da Axion na Vercel.' });
-    }
+    if (config.error) return res.status(503).json({ error: config.error });
+    const { url, key } = config;
     const headers = { apikey: key, Authorization: `Bearer ${match[1]}` };
     try {
         const auth = await fetch(`${url}/auth/v1/user`, {
